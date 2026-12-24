@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { estadosSiguientes, requiereNota } from '../logica/estados';
 import { ACCION_ESTADO, mostrarFecha, NOMBRE_ESTADO, NOMBRE_PRIORIDAD } from '../textos';
 import type { Equipo, EstadoSolicitud, Solicitud } from '../tipos';
@@ -13,14 +13,28 @@ interface Props {
 export function DetalleSolicitud({ solicitud, equipo, onMover, onVolver }: Props) {
   const [nota, setNota] = useState('');
   const [error, setError] = useState('');
+  const titulo = useRef<HTMLHeadingElement>(null);
+  const campoNota = useRef<HTMLTextAreaElement>(null);
   const siguientes = estadosSiguientes(solicitud.estado);
+  const pideSolucion = siguientes.some(requiereNota);
+
+  // Quien usa teclado o lector de pantalla sigue desde el detalle que acaba de abrir.
+  useEffect(() => {
+    titulo.current?.focus({ preventScroll: true });
+  }, []);
 
   function intentarMover(estado: EstadoSolicitud) {
     if (requiereNota(estado) && nota.trim() === '') {
       setError('Escribe la solución antes de marcarla como resuelta.');
+      campoNota.current?.focus();
       return;
     }
     onMover(estado, nota);
+  }
+
+  function escribirNota(texto: string) {
+    setNota(texto);
+    setError('');
   }
 
   return (
@@ -29,7 +43,9 @@ export function DetalleSolicitud({ solicitud, equipo, onMover, onVolver }: Props
         Volver a la lista
       </button>
       <p className="numero">Solicitud #{solicitud.id}</p>
-      <h2>{solicitud.titulo}</h2>
+      <h2 ref={titulo} tabIndex={-1}>
+        {solicitud.titulo}
+      </h2>
       <p>{solicitud.descripcion}</p>
 
       <dl className="ficha">
@@ -58,18 +74,19 @@ export function DetalleSolicitud({ solicitud, equipo, onMover, onVolver }: Props
       {siguientes.length > 0 ? (
         <div className="cambio-estado">
           <label>
-            Nota del cambio
+            {pideSolucion ? 'Nota o solución' : 'Nota (opcional)'}
             <textarea
+              ref={campoNota}
               rows={3}
               value={nota}
               aria-invalid={error !== ''}
-              aria-describedby={error ? 'error-nota' : undefined}
-              onChange={(evento) => setNota(evento.target.value)}
+              aria-describedby={pideSolucion ? 'ayuda-nota' : undefined}
+              onChange={(evento) => escribirNota(evento.target.value)}
             />
           </label>
-          {error && (
-            <p id="error-nota" className="error" role="alert">
-              {error}
+          {pideSolucion && (
+            <p id="ayuda-nota" className={error ? 'error' : 'ayuda'}>
+              {error || 'Para marcarla como resuelta, escribe la solución.'}
             </p>
           )}
           <div className="acciones">

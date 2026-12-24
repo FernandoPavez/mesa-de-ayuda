@@ -1,11 +1,15 @@
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { filtrarSolicitudes } from '../logica/solicitudes';
-import type {
-  DatosNuevaSolicitud,
-  Equipo,
-  EstadoSolicitud,
-  Filtros,
-  Solicitud,
+import { NOMBRE_ESTADO } from '../textos';
+import {
+  SIN_FILTROS,
+  SOLICITUD_VACIA,
+  type DatosNuevaSolicitud,
+  type Equipo,
+  type EstadoSolicitud,
+  type Filtros,
+  type Solicitud,
 } from '../tipos';
 import { DetalleSolicitud } from './DetalleSolicitud';
 import { FiltrosSolicitudes } from './FiltrosSolicitudes';
@@ -16,7 +20,9 @@ interface Props {
   solicitudes: Solicitud[];
   equipos: Equipo[];
   filtros: Filtros;
+  borrador: DatosNuevaSolicitud;
   onFiltrar: (filtros: Filtros) => void;
+  onEditarBorrador: (borrador: DatosNuevaSolicitud) => void;
   onCrear: (datos: DatosNuevaSolicitud) => number;
   onMover: (id: number, estado: EstadoSolicitud, nota: string) => void;
 }
@@ -25,24 +31,29 @@ export function PaginaSolicitudes({
   solicitudes,
   equipos,
   filtros,
+  borrador,
   onFiltrar,
+  onEditarBorrador,
   onCrear,
   onMover,
 }: Props) {
   const [seleccionadaId, setSeleccionadaId] = useState<number | null>(null);
   const [creando, setCreando] = useState(false);
+  const [mensaje, setMensaje] = useState('');
 
   const visibles = filtrarSolicitudes(solicitudes, filtros);
   const seleccionada = solicitudes.find((solicitud) => solicitud.id === seleccionadaId);
   const panelAbierto = creando || seleccionada !== undefined;
 
   function abrirDetalle(id: number) {
+    setMensaje('');
     setCreando(false);
     setSeleccionadaId(id);
     subirAlPanel();
   }
 
   function abrirFormulario() {
+    setMensaje('');
     setSeleccionadaId(null);
     setCreando(true);
     subirAlPanel();
@@ -54,7 +65,31 @@ export function PaginaSolicitudes({
   }
 
   function crearYMostrar(datos: DatosNuevaSolicitud) {
-    abrirDetalle(onCrear(datos));
+    const id = onCrear(datos);
+    onEditarBorrador(SOLICITUD_VACIA);
+    abrirDetalle(id);
+    setMensaje(`Solicitud #${id} creada.`);
+  }
+
+  function moverYAvisar(id: number, estado: EstadoSolicitud, nota: string) {
+    onMover(id, estado, nota);
+    setMensaje(`Cambio guardado. Estado actual: ${NOMBRE_ESTADO[estado].toLowerCase()}.`);
+  }
+
+  // En celular la lista está oculta mientras el panel está abierto. flushSync la muestra
+  // de inmediato, porque un elemento oculto no puede recibir el foco.
+  function cerrarPanel(idDelFoco: string) {
+    flushSync(() => {
+      setMensaje('');
+      setSeleccionadaId(null);
+      setCreando(false);
+    });
+    document.getElementById(idDelFoco)?.focus();
+  }
+
+  function cancelarFormulario() {
+    onEditarBorrador(SOLICITUD_VACIA);
+    cerrarPanel('boton-nueva');
   }
 
   function mostrarPanel() {
@@ -62,8 +97,10 @@ export function PaginaSolicitudes({
       return (
         <FormularioSolicitud
           equipos={equipos}
+          datos={borrador}
+          onEditar={onEditarBorrador}
           onCrear={crearYMostrar}
-          onCancelar={() => setCreando(false)}
+          onCancelar={cancelarFormulario}
         />
       );
     }
@@ -74,8 +111,8 @@ export function PaginaSolicitudes({
           key={`${seleccionada.id}-${seleccionada.estado}`}
           solicitud={seleccionada}
           equipo={equipos.find((equipo) => equipo.id === seleccionada.equipoId)}
-          onMover={(estado, nota) => onMover(seleccionada.id, estado, nota)}
-          onVolver={() => setSeleccionadaId(null)}
+          onMover={(estado, nota) => moverYAvisar(seleccionada.id, estado, nota)}
+          onVolver={() => cerrarPanel(`solicitud-${seleccionada.id}`)}
         />
       );
     }
@@ -87,7 +124,7 @@ export function PaginaSolicitudes({
       <section className="columna-lista" aria-label="Lista de solicitudes">
         <div className="titulo-pagina">
           <h2>Solicitudes</h2>
-          <button type="button" className="boton" onClick={abrirFormulario}>
+          <button id="boton-nueva" type="button" className="boton" onClick={abrirFormulario}>
             Nueva solicitud
           </button>
         </div>
@@ -96,9 +133,13 @@ export function PaginaSolicitudes({
           solicitudes={visibles}
           seleccionadaId={seleccionadaId}
           onElegir={abrirDetalle}
+          onLimpiarFiltros={() => onFiltrar(SIN_FILTROS)}
         />
       </section>
       <section className="columna-panel" aria-label="Detalle">
+        <p className="mensaje" role="status">
+          {mensaje}
+        </p>
         {mostrarPanel()}
       </section>
     </div>

@@ -10,47 +10,51 @@ interface Props {
 }
 
 export function PaginaEquipos({ equipos, solicitudes, onCambiarEstado, onVerSolicitudes }: Props) {
+  function tieneSolicitudes(equipoId: string) {
+    return solicitudes.some((solicitud) => solicitud.equipoId === equipoId);
+  }
+
   return (
     <section className="equipos">
       <h2>Equipos</h2>
-      <div className="tabla-con-desplazamiento">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Código</th>
-              <th scope="col">Equipo</th>
-              <th scope="col">Responsable</th>
-              <th scope="col">Área</th>
-              <th scope="col">Estado</th>
-              <th scope="col">Solicitudes abiertas</th>
-            </tr>
-          </thead>
-          <tbody>
-            {equipos.map((equipo) => (
-              <tr key={equipo.id}>
-                <th scope="row">{equipo.id}</th>
-                <td>
-                  {equipo.tipo} {equipo.modelo}
-                </td>
-                <td>{equipo.responsable}</td>
-                <td>{equipo.area}</td>
-                <td>
-                  <select
-                    aria-label={`Estado de ${equipo.id}`}
-                    value={equipo.estado}
-                    onChange={(evento) =>
-                      onCambiarEstado(equipo.id, evento.target.value as EstadoEquipo)
-                    }
-                  >
-                    {Object.entries(NOMBRE_ESTADO_EQUIPO).map(([estado, nombre]) => (
-                      <option key={estado} value={estado}>
-                        {nombre}
-                      </option>
-                    ))}
-                  </select>
-                </td>
-                <td>
-                  {contarAbiertasDelEquipo(solicitudes, equipo.id)}{' '}
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Código</th>
+            <th scope="col">Equipo</th>
+            <th scope="col">Responsable</th>
+            <th scope="col">Área</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Solicitudes abiertas</th>
+          </tr>
+        </thead>
+        <tbody>
+          {equipos.map((equipo) => (
+            <tr key={equipo.id}>
+              <th scope="row">{equipo.id}</th>
+              <td data-titulo="Equipo">
+                {equipo.tipo} {equipo.modelo}
+              </td>
+              <td data-titulo="Responsable">{equipo.responsable}</td>
+              <td data-titulo="Área">{equipo.area}</td>
+              <td data-titulo="Estado">
+                <select
+                  aria-label={`Estado de ${equipo.id}`}
+                  value={equipo.estado}
+                  onChange={(evento) =>
+                    onCambiarEstado(equipo.id, evento.target.value as EstadoEquipo)
+                  }
+                >
+                  {Object.entries(NOMBRE_ESTADO_EQUIPO).map(([estado, nombre]) => (
+                    <option key={estado} value={estado}>
+                      {nombre}
+                    </option>
+                  ))}
+                </select>
+              </td>
+              <td data-titulo="Solicitudes abiertas">
+                <span className="cantidad">{contarAbiertasDelEquipo(solicitudes, equipo.id)}</span>
+                {tieneSolicitudes(equipo.id) && (
                   <button
                     type="button"
                     className="boton-texto"
@@ -59,12 +63,12 @@ export function PaginaEquipos({ equipos, solicitudes, onCambiarEstado, onVerSoli
                   >
                     Ver todas
                   </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </section>
   );
 }

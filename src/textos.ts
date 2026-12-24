@@ -34,6 +34,7 @@ const formatoFecha = new Intl.DateTimeFormat('es-CL', {
   month: 'short',
   hour: '2-digit',
   minute: '2-digit',
+  hourCycle: 'h23',
 });
 
 export function mostrarFecha(fecha: string): string {

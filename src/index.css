@@ -16,6 +16,8 @@
   --azul-oscuro: #173c7d;
   --azul-claro: #e6edf9;
   --rojo: #b3261e;
+  --verde: #17552c;
+  --verde-claro: #d3eedb;
   --margen: clamp(1rem, 3vw, 2.5rem);
 }
 
@@ -38,7 +40,9 @@ body {
 }
 
 main {
+  display: grid;
   flex: 1;
+  align-items: stretch;
 }
 
 h1,
@@ -76,9 +80,19 @@ button {
   cursor: pointer;
 }
 
+::selection {
+  background: var(--azul);
+  color: var(--blanco);
+}
+
 :focus-visible {
   outline: 3px solid var(--azul);
   outline-offset: 2px;
+}
+
+/* El título recibe el foco por código, no con Tab: ahí el contorno solo distrae. */
+h2:focus {
+  outline: none;
 }
 
 label {
@@ -98,7 +112,13 @@ textarea {
   border-radius: 6px;
   background: var(--blanco);
   color: var(--tinta);
+  caret-color: var(--azul);
   font-weight: 400;
+}
+
+[aria-invalid='true'] {
+  border-color: var(--rojo);
+  box-shadow: inset 0 0 0 1px var(--rojo);
 }
 
 textarea {
@@ -110,6 +130,13 @@ textarea {
 }
 
 /* Botones */
+button {
+  transition:
+    background-color 0.15s ease-out,
+    border-color 0.15s ease-out,
+    color 0.15s ease-out;
+}
+
 .boton {
   min-height: 2.75rem;
   padding: 0.5rem 1rem;
@@ -124,6 +151,10 @@ textarea {
   background: var(--azul-oscuro);
 }
 
+.boton:active {
+  background: var(--tinta);
+}
+
 .boton-borde {
   background: var(--blanco);
   color: var(--azul);
@@ -133,13 +164,23 @@ textarea {
   background: var(--azul-claro);
 }
 
+.boton-borde:active {
+  background: var(--linea);
+}
+
 .boton-texto {
+  min-height: 2.75rem;
   padding: 0.5rem 0;
   border: 0;
   background: none;
   color: var(--azul);
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+
+.boton-texto:hover {
+  color: var(--azul-oscuro);
+  text-decoration-thickness: 2px;
 }
 
 .acciones {
@@ -172,7 +213,7 @@ textarea {
 .cabecera nav button {
   padding: 1rem 0;
   border: 0;
-  border-bottom: 3px solid transparent;
+  border-block: 3px solid transparent;
   background: none;
   color: #c9d3e4;
 }
@@ -194,7 +235,6 @@ textarea {
 .solicitudes {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  min-height: 100%;
 }
 
 .columna-lista {
@@ -228,7 +268,7 @@ textarea {
 }
 
 .filtro-estado button {
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   padding: 0.25rem 0.75rem;
   border: 1px solid var(--linea);
   border-radius: 6px;
@@ -299,6 +339,10 @@ textarea {
   font-size: 0.875rem;
 }
 
+.fila-datos {
+  overflow-wrap: anywhere;
+}
+
 .prioridad {
   text-align: right;
 }
@@ -323,7 +367,7 @@ textarea {
 }
 
 .estado-en_proceso {
-  background: #d5e2f8;
+  background: #bfd2f3;
   color: #173c7d;
 }
 
@@ -333,21 +377,40 @@ textarea {
 }
 
 .estado-resuelta {
-  background: #d3eedb;
-  color: #17552c;
+  background: var(--verde-claro);
+  color: var(--verde);
 }
 
 .estado-cerrada {
-  background: #e1e6ee;
+  background: #cdd5e1;
   color: #3f4b5e;
 }
 
 .vacio {
   margin: 0;
-  padding: 1.5rem 0;
+}
+
+.vacio p {
+  margin: 0 0 1rem;
 }
 
 /* Detalle y formulario */
+.mensaje {
+  max-width: 36rem;
+  margin: 0 0 1.25rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 6px;
+  background: var(--verde-claro);
+  color: var(--verde);
+  font-weight: 600;
+}
+
+/* Vacío sigue en la página, sin ocupar espacio, para que el lector de pantalla note el cambio. */
+.mensaje:empty {
+  margin: 0;
+  padding: 0;
+}
+
 .detalle,
 .formulario {
   max-width: 36rem;
@@ -387,6 +450,10 @@ textarea {
   display: grid;
   gap: 0.75rem;
   margin-bottom: 2rem;
+}
+
+.ayuda {
+  margin: 0;
 }
 
 .error {
@@ -433,14 +500,9 @@ textarea {
   padding: 1.75rem var(--margen);
 }
 
-.tabla-con-desplazamiento {
-  margin-top: 1.25rem;
-  overflow-x: auto;
-}
-
 table {
   width: 100%;
-  min-width: 52rem;
+  margin-top: 1.25rem;
   border-collapse: collapse;
 }
 
@@ -455,8 +517,15 @@ th {
   color: var(--tinta);
 }
 
-td .boton-texto {
-  margin-left: 0.5rem;
+td select {
+  max-width: 12rem;
+}
+
+.cantidad {
+  display: inline-block;
+  min-width: 1.5rem;
+  color: var(--tinta);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Pie */
@@ -493,6 +562,55 @@ td .boton-texto {
 
   .detalle .volver {
     display: inline-block;
+  }
+
+  /* Cada equipo pasa a ser un bloque, para no esconder columnas hacia el lado. */
+  thead {
+    display: none;
+  }
+
+  table,
+  tbody,
+  tr,
+  tbody th,
+  td {
+    display: block;
+  }
+
+  tr {
+    padding: 1rem 0;
+    border-top: 1px solid var(--linea);
+  }
+
+  tbody th,
+  td {
+    padding: 0.25rem 0;
+    border: 0;
+  }
+
+  tbody th {
+    font-size: 1.125rem;
+  }
+
+  td {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: 0 1rem;
+    align-items: center;
+  }
+
+  td::before {
+    content: attr(data-titulo);
+    font-size: 0.875rem;
+  }
+
+  td:last-child {
+    grid-template-columns: 8rem auto minmax(0, 1fr);
+    gap: 0 1rem;
+  }
+
+  td .boton-texto {
+    justify-self: start;
   }
 }
 

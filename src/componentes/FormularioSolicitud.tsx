@@ -1,25 +1,23 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { NOMBRE_PRIORIDAD } from '../textos';
 import type { DatosNuevaSolicitud, Equipo, Prioridad } from '../tipos';
 
 interface Props {
   equipos: Equipo[];
+  datos: DatosNuevaSolicitud;
+  onEditar: (datos: DatosNuevaSolicitud) => void;
   onCrear: (datos: DatosNuevaSolicitud) => void;
   onCancelar: () => void;
 }
 
-const FORMULARIO_VACIO: DatosNuevaSolicitud = {
-  titulo: '',
-  descripcion: '',
-  solicitante: '',
-  prioridad: 'media',
-  equipoId: null,
-};
-
-export function FormularioSolicitud({ equipos, onCrear, onCancelar }: Props) {
-  const [datos, setDatos] = useState(FORMULARIO_VACIO);
+export function FormularioSolicitud({ equipos, datos, onEditar, onCrear, onCancelar }: Props) {
   const [error, setError] = useState('');
+  const campoTitulo = useRef<HTMLInputElement>(null);
   const equiposEnUso = equipos.filter((equipo) => equipo.estado !== 'de_baja');
+
+  useEffect(() => {
+    campoTitulo.current?.focus({ preventScroll: true });
+  }, []);
 
   function enviar(evento: FormEvent) {
     evento.preventDefault();
@@ -43,10 +41,11 @@ export function FormularioSolicitud({ equipos, onCrear, onCancelar }: Props) {
       <label>
         Título
         <input
+          ref={campoTitulo}
           required
           maxLength={80}
           value={datos.titulo}
-          onChange={(evento) => setDatos({ ...datos, titulo: evento.target.value })}
+          onChange={(evento) => onEditar({ ...datos, titulo: evento.target.value })}
         />
       </label>
       <label>
@@ -55,7 +54,7 @@ export function FormularioSolicitud({ equipos, onCrear, onCancelar }: Props) {
           required
           rows={4}
           value={datos.descripcion}
-          onChange={(evento) => setDatos({ ...datos, descripcion: evento.target.value })}
+          onChange={(evento) => onEditar({ ...datos, descripcion: evento.target.value })}
         />
       </label>
       <label>
@@ -64,7 +63,7 @@ export function FormularioSolicitud({ equipos, onCrear, onCancelar }: Props) {
           required
           maxLength={60}
           value={datos.solicitante}
-          onChange={(evento) => setDatos({ ...datos, solicitante: evento.target.value })}
+          onChange={(evento) => onEditar({ ...datos, solicitante: evento.target.value })}
         />
       </label>
       <label>
@@ -72,7 +71,7 @@ export function FormularioSolicitud({ equipos, onCrear, onCancelar }: Props) {
         <select
           value={datos.prioridad}
           onChange={(evento) =>
-            setDatos({ ...datos, prioridad: evento.target.value as Prioridad })
+            onEditar({ ...datos, prioridad: evento.target.value as Prioridad })
           }
         >
           {Object.entries(NOMBRE_PRIORIDAD).map(([prioridad, nombre]) => (
@@ -83,10 +82,10 @@ export function FormularioSolicitud({ equipos, onCrear, onCancelar }: Props) {
         </select>
       </label>
       <label>
-        Equipo
+        Equipo (opcional)
         <select
           value={datos.equipoId ?? ''}
-          onChange={(evento) => setDatos({ ...datos, equipoId: evento.target.value || null })}
+          onChange={(evento) => onEditar({ ...datos, equipoId: evento.target.value || null })}
         >
           <option value="">Sin equipo</option>
           {equiposEnUso.map((equipo) => (

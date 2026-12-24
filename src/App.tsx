@@ -1,18 +1,18 @@
 import { useState } from 'react';
 import { PaginaEquipos } from './componentes/PaginaEquipos';
 import { PaginaSolicitudes } from './componentes/PaginaSolicitudes';
-import type { Filtros } from './tipos';
+import { SIN_FILTROS, SOLICITUD_VACIA } from './tipos';
 import { useMesaDeAyuda } from './useMesaDeAyuda';
 
 type Pagina = 'solicitudes' | 'equipos';
-
-const SIN_FILTROS: Filtros = { texto: '', estado: 'todas', prioridad: 'todas' };
 
 export default function App() {
   const mesa = useMesaDeAyuda();
   const [pagina, setPagina] = useState<Pagina>('solicitudes');
   // Los filtros viven aquí porque la página de equipos también los usa.
   const [filtros, setFiltros] = useState(SIN_FILTROS);
+  // El borrador también, para no perder lo escrito al ir a consultar un equipo.
+  const [borrador, setBorrador] = useState(SOLICITUD_VACIA);
 
   function verSolicitudesDelEquipo(equipoId: string) {
     setFiltros({ ...SIN_FILTROS, texto: equipoId });
@@ -54,7 +54,9 @@ export default function App() {
             solicitudes={mesa.solicitudes}
             equipos={mesa.equipos}
             filtros={filtros}
+            borrador={borrador}
             onFiltrar={setFiltros}
+            onEditarBorrador={setBorrador}
             onCrear={mesa.agregarSolicitud}
             onMover={mesa.moverSolicitud}
           />

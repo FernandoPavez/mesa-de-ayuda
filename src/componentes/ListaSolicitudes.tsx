@@ -5,11 +5,24 @@ interface Props {
   solicitudes: Solicitud[];
   seleccionadaId: number | null;
   onElegir: (id: number) => void;
+  onLimpiarFiltros: () => void;
 }
 
-export function ListaSolicitudes({ solicitudes, seleccionadaId, onElegir }: Props) {
+export function ListaSolicitudes({
+  solicitudes,
+  seleccionadaId,
+  onElegir,
+  onLimpiarFiltros,
+}: Props) {
   if (solicitudes.length === 0) {
-    return <p className="vacio">Ninguna solicitud coincide con estos filtros.</p>;
+    return (
+      <div className="vacio">
+        <p>Ninguna solicitud coincide con la búsqueda y los filtros.</p>
+        <button type="button" className="boton boton-borde" onClick={onLimpiarFiltros}>
+          Limpiar filtros
+        </button>
+      </div>
+    );
   }
 
   return (
@@ -17,6 +30,7 @@ export function ListaSolicitudes({ solicitudes, seleccionadaId, onElegir }: Prop
       {solicitudes.map((solicitud) => (
         <li key={solicitud.id}>
           <button
+            id={`solicitud-${solicitud.id}`}
             type="button"
             className="fila"
             aria-current={solicitud.id === seleccionadaId ? 'true' : undefined}

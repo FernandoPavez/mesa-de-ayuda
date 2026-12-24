@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { DatosNuevaSolicitud, Filtros, Solicitud } from '../tipos';
+import { SIN_FILTROS, type DatosNuevaSolicitud, type Filtros, type Solicitud } from '../tipos';
 import {
   cambiarEstado,
   contarAbiertasDelEquipo,
@@ -9,8 +9,6 @@ import {
 
 const FECHA = '2026-12-01T12:00:00.000Z';
 const FECHA_POSTERIOR = '2026-12-02T12:00:00.000Z';
-
-const SIN_FILTROS: Filtros = { texto: '', estado: 'todas', prioridad: 'todas' };
 
 const DATOS: DatosNuevaSolicitud = {
   titulo: 'Sin conexión a la red',

@@ -50,3 +50,13 @@ export interface Filtros {
   estado: EstadoSolicitud | 'todas';
   prioridad: Prioridad | 'todas';
 }
+
+export const SIN_FILTROS: Filtros = { texto: '', estado: 'todas', prioridad: 'todas' };
+
+export const SOLICITUD_VACIA: DatosNuevaSolicitud = {
+  titulo: '',
+  descripcion: '',
+  solicitante: '',
+  prioridad: 'media',
+  equipoId: null,
+};
