@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // El nombre forma parte de la dirección pública.
+  "name": "mesa-de-ayuda",
+  "compatibility_date": "2026-12-17",
+  // Solo se suben los archivos compilados; no hay código que corra en el servidor.
+  "assets": {
+    "directory": "./dist"
+  },
+  "send_metrics": false
+}

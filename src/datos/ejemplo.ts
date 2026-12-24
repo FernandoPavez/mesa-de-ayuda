@@ -1,0 +1,101 @@
+import type { DatosMesa } from '../tipos';
+
+// Personas, áreas y equipos ficticios.
+export const DATOS_DE_EJEMPLO: DatosMesa = {
+  equipos: [
+    { id: 'NB-01', tipo: 'Notebook', modelo: 'Andes 14', responsable: 'Camila Soto', area: 'Ventas', estado: 'operativo' },
+    { id: 'NB-02', tipo: 'Notebook', modelo: 'Andes 15', responsable: 'Diego Rivas', area: 'Finanzas', estado: 'en_reparacion' },
+    { id: 'PC-01', tipo: 'Computador', modelo: 'Torre M2', responsable: 'Elena Vidal', area: 'Recepción', estado: 'operativo' },
+    { id: 'PC-02', tipo: 'Computador', modelo: 'Torre M1', responsable: 'Sin asignar', area: 'Bodega', estado: 'de_baja' },
+    { id: 'IM-01', tipo: 'Impresora', modelo: 'Láser 200', responsable: 'Uso compartido', area: 'Finanzas', estado: 'operativo' },
+    { id: 'RT-01', tipo: 'Router', modelo: 'Red 8', responsable: 'Soporte', area: 'Sala técnica', estado: 'operativo' },
+  ],
+  solicitudes: [
+    {
+      id: 1001,
+      titulo: 'Impresora no aparece en la red',
+      descripcion: 'Desde la mañana nadie del área puede imprimir. La impresora está encendida.',
+      solicitante: 'Diego Rivas',
+      prioridad: 'media',
+      estado: 'cerrada',
+      equipoId: 'IM-01',
+      creada: '2026-12-14T12:10:00.000Z',
+      historial: [
+        { fecha: '2026-12-14T12:10:00.000Z', estado: 'nueva', nota: 'Solicitud creada.' },
+        { fecha: '2026-12-14T12:40:00.000Z', estado: 'en_proceso', nota: '' },
+        { fecha: '2026-12-14T13:25:00.000Z', estado: 'resuelta', nota: 'Había cambiado de dirección IP. Se le reservó una fija en el router.' },
+        { fecha: '2026-12-15T14:00:00.000Z', estado: 'cerrada', nota: 'El área confirma que imprime sin problemas.' },
+      ],
+    },
+    {
+      id: 1002,
+      titulo: 'Notebook se apaga sin aviso',
+      descripcion: 'Se apaga después de unos 20 minutos de uso, incluso conectado al cargador.',
+      solicitante: 'Diego Rivas',
+      prioridad: 'alta',
+      estado: 'en_espera',
+      equipoId: 'NB-02',
+      creada: '2026-12-17T13:05:00.000Z',
+      historial: [
+        { fecha: '2026-12-17T13:05:00.000Z', estado: 'nueva', nota: 'Solicitud creada.' },
+        { fecha: '2026-12-17T14:15:00.000Z', estado: 'en_proceso', nota: 'Se retira el equipo para revisarlo.' },
+        { fecha: '2026-12-18T15:30:00.000Z', estado: 'en_espera', nota: 'El ventilador no gira. Repuesto pedido.' },
+      ],
+    },
+    {
+      id: 1003,
+      titulo: 'Olvidé la clave del correo',
+      descripcion: 'Volví de vacaciones y no recuerdo la clave.',
+      solicitante: 'Elena Vidal',
+      prioridad: 'media',
+      estado: 'resuelta',
+      equipoId: null,
+      creada: '2026-12-21T12:20:00.000Z',
+      historial: [
+        { fecha: '2026-12-21T12:20:00.000Z', estado: 'nueva', nota: 'Solicitud creada.' },
+        { fecha: '2026-12-21T12:30:00.000Z', estado: 'en_proceso', nota: '' },
+        { fecha: '2026-12-21T12:45:00.000Z', estado: 'resuelta', nota: 'Identidad confirmada y enlace de recuperación enviado.' },
+      ],
+    },
+    {
+      id: 1004,
+      titulo: 'Internet lento en la sala de ventas',
+      descripcion: 'Las videollamadas se cortan, sobre todo después de almuerzo.',
+      solicitante: 'Camila Soto',
+      prioridad: 'alta',
+      estado: 'en_proceso',
+      equipoId: 'RT-01',
+      creada: '2026-12-22T17:40:00.000Z',
+      historial: [
+        { fecha: '2026-12-22T17:40:00.000Z', estado: 'nueva', nota: 'Solicitud creada.' },
+        { fecha: '2026-12-22T18:10:00.000Z', estado: 'en_proceso', nota: 'Midiendo la velocidad en distintos puntos de la sala.' },
+      ],
+    },
+    {
+      id: 1005,
+      titulo: 'Instalar lector de PDF',
+      descripcion: 'Necesito abrir y comentar los contratos que llegan en PDF.',
+      solicitante: 'Camila Soto',
+      prioridad: 'baja',
+      estado: 'nueva',
+      equipoId: 'NB-01',
+      creada: '2026-12-23T12:15:00.000Z',
+      historial: [
+        { fecha: '2026-12-23T12:15:00.000Z', estado: 'nueva', nota: 'Solicitud creada.' },
+      ],
+    },
+    {
+      id: 1006,
+      titulo: 'El monitor de recepción parpadea',
+      descripcion: 'Parpadea cada pocos segundos. Ya probé apagarlo y encenderlo.',
+      solicitante: 'Elena Vidal',
+      prioridad: 'media',
+      estado: 'nueva',
+      equipoId: 'PC-01',
+      creada: '2026-12-23T13:50:00.000Z',
+      historial: [
+        { fecha: '2026-12-23T13:50:00.000Z', estado: 'nueva', nota: 'Solicitud creada.' },
+      ],
+    },
+  ],
+};
