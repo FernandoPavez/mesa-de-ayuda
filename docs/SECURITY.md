@@ -13,4 +13,6 @@ Es una demostración sin servidor. Cloudflare entrega archivos y cada navegador 
 
 ## Si algún día tiene servidor
 
+El 25-12-2026 no había una decisión tomada sobre tener servidor. Mientras tanto, se queda como está.
+
 Hará falta decidir antes quién puede entrar, qué ve cada persona, dónde se guardan los datos y por cuánto tiempo. Esta versión no resuelve nada de eso.
